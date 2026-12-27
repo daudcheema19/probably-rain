@@ -1,399 +1,399 @@
 {
- "train_outings": 465002,
- "test_outings": 80326,
+ "train_outings": 744536,
+ "test_outings": 128556,
  "train_days": 2160,
  "test_days": 359,
  "test_first": "2026-01-01",
  "test_last": "2026-12-25",
- "rained_share": 0.2049,
+ "rained_share": 0.2088,
  "brier_rain": {
-  "forecast": 0.0971,
-  "ours": 0.0665,
-  "ours without the last hours' rain": 0.0739,
-  "always the average": 0.1631
+  "forecast": 0.0951,
+  "ours": 0.0652,
+  "ours without the last hours' rain": 0.0726,
+  "always the average": 0.1653
  },
  "brier_steady": {
-  "ours": 0.0413,
-  "always the average": 0.0987
+  "ours": 0.0427,
+  "always the average": 0.1014
  },
  "reliability": {
   "forecast": [
    {
     "said": 0.01,
-    "happened": 0.02,
-    "outings": 39471
+    "happened": 0.019,
+    "outings": 63043
    },
    {
-    "said": 0.087,
-    "happened": 0.047,
-    "outings": 9083
+    "said": 0.088,
+    "happened": 0.052,
+    "outings": 14424
    },
    {
-    "said": 0.191,
-    "happened": 0.091,
-    "outings": 3891
+    "said": 0.192,
+    "happened": 0.103,
+    "outings": 6495
    },
    {
-    "said": 0.292,
-    "happened": 0.159,
-    "outings": 2608
+    "said": 0.293,
+    "happened": 0.153,
+    "outings": 4304
    },
    {
-    "said": 0.393,
-    "happened": 0.203,
-    "outings": 2467
+    "said": 0.395,
+    "happened": 0.22,
+    "outings": 4111
    },
    {
-    "said": 0.497,
-    "happened": 0.285,
-    "outings": 2538
+    "said": 0.496,
+    "happened": 0.289,
+    "outings": 3951
    },
    {
     "said": 0.595,
-    "happened": 0.315,
-    "outings": 2313
+    "happened": 0.335,
+    "outings": 3683
    },
    {
-    "said": 0.693,
-    "happened": 0.385,
-    "outings": 2120
+    "said": 0.695,
+    "happened": 0.405,
+    "outings": 3499
    },
    {
-    "said": 0.798,
-    "happened": 0.52,
-    "outings": 2898
+    "said": 0.797,
+    "happened": 0.536,
+    "outings": 4515
    },
    {
-    "said": 0.905,
+    "said": 0.902,
     "happened": 0.591,
-    "outings": 3698
+    "outings": 5507
    },
    {
     "said": 0.986,
-    "happened": 0.869,
-    "outings": 9239
+    "happened": 0.879,
+    "outings": 15024
    }
   ],
   "ours": [
    {
     "said": 0.013,
     "happened": 0.017,
-    "outings": 47727
+    "outings": 76483
    },
    {
     "said": 0.089,
     "happened": 0.117,
-    "outings": 9543
+    "outings": 15096
    },
    {
-    "said": 0.194,
-    "happened": 0.249,
-    "outings": 3726
+    "said": 0.195,
+    "happened": 0.242,
+    "outings": 5944
    },
    {
     "said": 0.297,
-    "happened": 0.315,
-    "outings": 2356
+    "happened": 0.33,
+    "outings": 3540
    },
    {
-    "said": 0.399,
-    "happened": 0.379,
-    "outings": 1914
+    "said": 0.4,
+    "happened": 0.401,
+    "outings": 2985
    },
    {
-    "said": 0.498,
-    "happened": 0.487,
-    "outings": 1677
+    "said": 0.499,
+    "happened": 0.495,
+    "outings": 2620
    },
    {
     "said": 0.6,
-    "happened": 0.586,
-    "outings": 1501
+    "happened": 0.584,
+    "outings": 2515
    },
    {
-    "said": 0.702,
-    "happened": 0.626,
-    "outings": 1654
+    "said": 0.701,
+    "happened": 0.671,
+    "outings": 2663
    },
    {
-    "said": 0.802,
-    "happened": 0.773,
-    "outings": 2101
+    "said": 0.801,
+    "happened": 0.783,
+    "outings": 3399
    },
    {
-    "said": 0.909,
-    "happened": 0.915,
-    "outings": 3763
+    "said": 0.908,
+    "happened": 0.918,
+    "outings": 6248
    },
    {
     "said": 0.975,
-    "happened": 0.988,
-    "outings": 4364
+    "happened": 0.991,
+    "outings": 7063
    }
   ]
  },
  "hate_carrying": {
   "0.5": {
    "Never carry anything": {
-    "cost": 0.1457,
-    "caught_out": 0.111,
+    "cost": 0.1484,
+    "caught_out": 0.1145,
     "carried_for_nothing": 0.0,
     "carried": 0.0
    },
    "Always take an umbrella": {
-    "cost": 0.0676,
-    "caught_out": 0.0016,
-    "carried_for_nothing": 0.795,
+    "cost": 0.0675,
+    "caught_out": 0.0014,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Always wear a jacket": {
-    "cost": 0.0841,
+    "cost": 0.0842,
     "caught_out": 0.0,
-    "carried_for_nothing": 0.795,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Umbrella if the forecast says 30% or more": {
-    "cost": 0.0406,
+    "cost": 0.0408,
     "caught_out": 0.0036,
-    "carried_for_nothing": 0.1457,
-    "carried": 0.3289
+    "carried_for_nothing": 0.1431,
+    "carried": 0.3293
    },
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.042,
-    "caught_out": 0.006,
-    "carried_for_nothing": 0.0979,
-    "carried": 0.2694
+    "cost": 0.0428,
+    "caught_out": 0.0067,
+    "carried_for_nothing": 0.0933,
+    "carried": 0.267
    },
    "Forecast as published + our decision rule": {
-    "cost": 0.0398,
-    "caught_out": 0.0086,
-    "carried_for_nothing": 0.0752,
-    "carried": 0.2334
+    "cost": 0.0403,
+    "caught_out": 0.0096,
+    "carried_for_nothing": 0.0721,
+    "carried": 0.2329
    },
    "Probably Rain": {
-    "cost": 0.0363,
-    "caught_out": 0.0056,
-    "carried_for_nothing": 0.0627,
-    "carried": 0.2288
+    "cost": 0.037,
+    "caught_out": 0.0068,
+    "carried_for_nothing": 0.0628,
+    "carried": 0.2324
    },
    "Perfect hindsight": {
-    "cost": 0.0248,
+    "cost": 0.0251,
     "caught_out": 0.0,
     "carried_for_nothing": 0.0,
-    "carried": 0.205
+    "carried": 0.2089
    },
    "gain_over": {
     "Never carry anything": [
-     0.1095,
-     0.0758,
-     0.1427
+     0.1115,
+     0.0792,
+     0.1443
     ],
     "Always take an umbrella": [
-     0.0314,
-     0.0285,
-     0.0345
+     0.0306,
+     0.0277,
+     0.0336
     ],
     "Always wear a jacket": [
-     0.0478,
-     0.044,
-     0.0517
+     0.0472,
+     0.0435,
+     0.0512
     ],
     "Umbrella if the forecast says 30% or more": [
-     0.0043,
-     0.0029,
-     0.0058
+     0.0038,
+     0.0026,
+     0.0053
     ],
     "Umbrella if the forecast says 50% or more": [
-     0.0057,
+     0.0058,
      0.0038,
-     0.0078
+     0.008
     ],
     "Forecast as published + our decision rule": [
-     0.0036,
-     0.0021,
-     0.0049
+     0.0034,
+     0.0022,
+     0.0045
     ]
    },
    "answers": {
-    "nothing": 0.618,
-    "hood": 0.153,
-    "umbrella": 0.187,
-    "jacket": 0.041
+    "nothing": 0.617,
+    "hood": 0.151,
+    "umbrella": 0.193,
+    "jacket": 0.039
    }
   },
   "1.0": {
    "Never carry anything": {
-    "cost": 0.1457,
-    "caught_out": 0.111,
+    "cost": 0.1484,
+    "caught_out": 0.1145,
     "carried_for_nothing": 0.0,
     "carried": 0.0
    },
    "Always take an umbrella": {
-    "cost": 0.1176,
-    "caught_out": 0.0016,
-    "carried_for_nothing": 0.795,
+    "cost": 0.1175,
+    "caught_out": 0.0014,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Always wear a jacket": {
-    "cost": 0.1541,
+    "cost": 0.1542,
     "caught_out": 0.0,
-    "carried_for_nothing": 0.795,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Umbrella if the forecast says 30% or more": {
-    "cost": 0.057,
+    "cost": 0.0572,
     "caught_out": 0.0036,
-    "carried_for_nothing": 0.1457,
-    "carried": 0.3289
+    "carried_for_nothing": 0.1431,
+    "carried": 0.3293
    },
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0555,
-    "caught_out": 0.006,
-    "carried_for_nothing": 0.0979,
-    "carried": 0.2694
+    "cost": 0.0561,
+    "caught_out": 0.0067,
+    "carried_for_nothing": 0.0933,
+    "carried": 0.267
    },
    "Forecast as published + our decision rule": {
-    "cost": 0.056,
-    "caught_out": 0.0104,
-    "carried_for_nothing": 0.0667,
-    "carried": 0.2187
+    "cost": 0.0569,
+    "caught_out": 0.0123,
+    "carried_for_nothing": 0.0626,
+    "carried": 0.2162
    },
    "Probably Rain": {
-    "cost": 0.0496,
-    "caught_out": 0.0117,
-    "carried_for_nothing": 0.0323,
-    "carried": 0.1789
+    "cost": 0.0506,
+    "caught_out": 0.0126,
+    "carried_for_nothing": 0.0326,
+    "carried": 0.1831
    },
    "Perfect hindsight": {
-    "cost": 0.0335,
+    "cost": 0.034,
     "caught_out": 0.0,
     "carried_for_nothing": 0.0,
-    "carried": 0.111
+    "carried": 0.1145
    },
    "gain_over": {
     "Never carry anything": [
-     0.0961,
-     0.0656,
-     0.1264
+     0.0978,
+     0.069,
+     0.1267
     ],
     "Always take an umbrella": [
-     0.068,
-     0.0622,
-     0.0744
+     0.0669,
+     0.0611,
+     0.0732
     ],
     "Always wear a jacket": [
-     0.1045,
-     0.0975,
-     0.1116
+     0.1036,
+     0.0967,
+     0.1105
     ],
     "Umbrella if the forecast says 30% or more": [
-     0.0074,
-     0.0052,
-     0.0102
+     0.0066,
+     0.0046,
+     0.009
     ],
     "Umbrella if the forecast says 50% or more": [
-     0.0059,
-     0.004,
-     0.0079
+     0.0055,
+     0.0037,
+     0.0074
     ],
     "Forecast as published + our decision rule": [
-     0.0064,
+     0.0063,
      0.0043,
-     0.0086
+     0.0083
     ]
    },
    "answers": {
-    "nothing": 0.691,
-    "hood": 0.13,
-    "umbrella": 0.157,
-    "jacket": 0.022
+    "nothing": 0.69,
+    "hood": 0.127,
+    "umbrella": 0.162,
+    "jacket": 0.021
    }
   },
   "2.0": {
    "Never carry anything": {
-    "cost": 0.1457,
-    "caught_out": 0.111,
+    "cost": 0.1484,
+    "caught_out": 0.1145,
     "carried_for_nothing": 0.0,
     "carried": 0.0
    },
    "Always take an umbrella": {
-    "cost": 0.2176,
-    "caught_out": 0.0016,
-    "carried_for_nothing": 0.795,
+    "cost": 0.2175,
+    "caught_out": 0.0014,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Always wear a jacket": {
-    "cost": 0.2941,
+    "cost": 0.2942,
     "caught_out": 0.0,
-    "carried_for_nothing": 0.795,
+    "carried_for_nothing": 0.7911,
     "carried": 1.0
    },
    "Umbrella if the forecast says 30% or more": {
-    "cost": 0.0899,
+    "cost": 0.0902,
     "caught_out": 0.0036,
-    "carried_for_nothing": 0.1457,
-    "carried": 0.3289
+    "carried_for_nothing": 0.1431,
+    "carried": 0.3293
    },
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0824,
-    "caught_out": 0.006,
-    "carried_for_nothing": 0.0979,
-    "carried": 0.2694
+    "cost": 0.0828,
+    "caught_out": 0.0067,
+    "carried_for_nothing": 0.0933,
+    "carried": 0.267
    },
    "Forecast as published + our decision rule": {
-    "cost": 0.0851,
-    "caught_out": 0.0106,
-    "carried_for_nothing": 0.0654,
-    "carried": 0.217
+    "cost": 0.0859,
+    "caught_out": 0.0124,
+    "carried_for_nothing": 0.0612,
+    "carried": 0.2143
    },
    "Probably Rain": {
-    "cost": 0.0702,
-    "caught_out": 0.0232,
-    "carried_for_nothing": 0.0122,
-    "carried": 0.13
+    "cost": 0.0713,
+    "caught_out": 0.0242,
+    "carried_for_nothing": 0.0116,
+    "carried": 0.1327
    },
    "Perfect hindsight": {
-    "cost": 0.0483,
+    "cost": 0.049,
     "caught_out": 0.0,
     "carried_for_nothing": 0.0,
-    "carried": 0.111
+    "carried": 0.1145
    },
    "gain_over": {
     "Never carry anything": [
-     0.0755,
-     0.0503,
-     0.1008
+     0.0771,
+     0.054,
+     0.1001
     ],
     "Always take an umbrella": [
-     0.1474,
-     0.1361,
-     0.1592
+     0.1462,
+     0.1352,
+     0.1579
     ],
     "Always wear a jacket": [
-     0.2239,
-     0.2114,
-     0.2364
+     0.2229,
+     0.2108,
+     0.2352
     ],
     "Umbrella if the forecast says 30% or more": [
-     0.0197,
-     0.0145,
-     0.0256
+     0.0189,
+     0.0142,
+     0.0243
     ],
     "Umbrella if the forecast says 50% or more": [
-     0.0122,
-     0.0088,
-     0.0163
+     0.0115,
+     0.0083,
+     0.0153
     ],
     "Forecast as published + our decision rule": [
-     0.0149,
-     0.0105,
-     0.0195
+     0.0146,
+     0.0103,
+     0.0191
     ]
    },
    "answers": {
-    "nothing": 0.753,
-    "hood": 0.117,
-    "umbrella": 0.122,
+    "nothing": 0.752,
+    "hood": 0.116,
+    "umbrella": 0.125,
     "jacket": 0.008
    }
   }
@@ -401,127 +401,127 @@
  "asked_ahead": {
   "6": {
    "brier_rain": {
-    "forecast": 0.097,
-    "ours": 0.0761
+    "forecast": 0.0952,
+    "ours": 0.0748
    }
   },
   "12": {
    "brier_rain": {
-    "forecast": 0.0981,
-    "ours": 0.0773
+    "forecast": 0.0956,
+    "ours": 0.0761
    }
   },
   "18": {
    "brier_rain": {
-    "forecast": 0.0985,
-    "ours": 0.0785
+    "forecast": 0.0963,
+    "ours": 0.0777
    }
   }
  },
  "by_hours_out": {
   "1": {
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0346,
-    "caught_out": 0.0016,
-    "carried_for_nothing": 0.1289,
-    "carried": 0.2315
+    "cost": 0.0352,
+    "caught_out": 0.0022,
+    "carried_for_nothing": 0.1234,
+    "carried": 0.2284
    },
    "cautious": {
-    "cost": 0.0273,
-    "caught_out": 0.0024,
-    "carried_for_nothing": 0.0418,
-    "carried": 0.1353
+    "cost": 0.0283,
+    "caught_out": 0.0036,
+    "carried_for_nothing": 0.0422,
+    "carried": 0.1376
    },
    "normal": {
-    "cost": 0.0261,
-    "caught_out": 0.0057,
-    "carried_for_nothing": 0.0208,
-    "carried": 0.1008
+    "cost": 0.0274,
+    "caught_out": 0.0069,
+    "carried_for_nothing": 0.0221,
+    "carried": 0.105
    }
   },
   "2": {
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0406,
-    "caught_out": 0.0027,
-    "carried_for_nothing": 0.1124,
-    "carried": 0.2395
+    "cost": 0.0416,
+    "caught_out": 0.0035,
+    "carried_for_nothing": 0.1086,
+    "carried": 0.2377
    },
    "cautious": {
-    "cost": 0.0357,
-    "caught_out": 0.0039,
-    "carried_for_nothing": 0.0535,
-    "carried": 0.1724
+    "cost": 0.0368,
+    "caught_out": 0.0058,
+    "carried_for_nothing": 0.0516,
+    "carried": 0.1714
    },
    "normal": {
-    "cost": 0.0345,
-    "caught_out": 0.0086,
-    "carried_for_nothing": 0.0234,
-    "carried": 0.1244
+    "cost": 0.0362,
+    "caught_out": 0.0103,
+    "carried_for_nothing": 0.0258,
+    "carried": 0.1292
    }
   },
   "4": {
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0513,
-    "caught_out": 0.0049,
-    "carried_for_nothing": 0.0978,
-    "carried": 0.2595
+    "cost": 0.0518,
+    "caught_out": 0.0057,
+    "carried_for_nothing": 0.092,
+    "carried": 0.2562
    },
    "cautious": {
-    "cost": 0.0472,
-    "caught_out": 0.005,
-    "carried_for_nothing": 0.0628,
-    "carried": 0.2172
+    "cost": 0.0483,
+    "caught_out": 0.0069,
+    "carried_for_nothing": 0.064,
+    "carried": 0.2208
    },
    "normal": {
-    "cost": 0.0468,
-    "caught_out": 0.0117,
-    "carried_for_nothing": 0.0332,
-    "carried": 0.1689
+    "cost": 0.0476,
+    "caught_out": 0.0129,
+    "carried_for_nothing": 0.032,
+    "carried": 0.1712
    }
   },
   "8": {
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0681,
-    "caught_out": 0.0085,
-    "carried_for_nothing": 0.0824,
-    "carried": 0.2933
+    "cost": 0.0688,
+    "caught_out": 0.0094,
+    "carried_for_nothing": 0.0764,
+    "carried": 0.2916
    },
    "cautious": {
-    "cost": 0.0653,
-    "caught_out": 0.0074,
-    "carried_for_nothing": 0.0781,
-    "carried": 0.2857
+    "cost": 0.0659,
+    "caught_out": 0.0085,
+    "carried_for_nothing": 0.0766,
+    "carried": 0.2908
    },
    "normal": {
-    "cost": 0.0635,
-    "caught_out": 0.0147,
-    "carried_for_nothing": 0.0421,
-    "carried": 0.2276
+    "cost": 0.0645,
+    "caught_out": 0.016,
+    "carried_for_nothing": 0.0399,
+    "carried": 0.2312
    }
   },
   "12": {
    "Umbrella if the forecast says 50% or more": {
-    "cost": 0.0827,
-    "caught_out": 0.0124,
-    "carried_for_nothing": 0.0681,
-    "carried": 0.3231
+    "cost": 0.0833,
+    "caught_out": 0.0128,
+    "carried_for_nothing": 0.0661,
+    "carried": 0.3211
    },
    "cautious": {
-    "cost": 0.0786,
-    "caught_out": 0.0096,
-    "carried_for_nothing": 0.0772,
-    "carried": 0.3333
+    "cost": 0.0789,
+    "caught_out": 0.0091,
+    "carried_for_nothing": 0.0797,
+    "carried": 0.3411
    },
    "normal": {
-    "cost": 0.0771,
-    "caught_out": 0.018,
-    "carried_for_nothing": 0.042,
-    "carried": 0.2726
+    "cost": 0.0773,
+    "caught_out": 0.0171,
+    "carried_for_nothing": 0.0432,
+    "carried": 0.2787
    }
   }
  },
  "brier_wind": {
-  "forecast": 0.0291,
-  "ours": 0.0088
+  "forecast": 0.03,
+  "ours": 0.0095
  }
 }

@@ -4,7 +4,7 @@ const STATIONS = 'https://api.weather.gc.ca/collections/swob-realtime/items/';
 const LIVE_ID = { harbour: 'CWHC', 'sea-island': 'CVVR', 'west-van': 'CWWA' };
 const SAY = { nothing: 'Leave it at home.', hood: 'A hood will do.', umbrella: 'Take the umbrella.', jacket: 'Wear the rain jacket.' };
 const LEVELS = ['Dry', 'Light rain', 'Steady rain', 'Heavy rain'];
-const FIRST = 6, LAST = 20, AHEAD = 18;
+const AHEAD = 18;
 const PATIENCE = 8e3, STALE = 10 * 60e3; // how long the first answer waits for the radar, and how old a reading may get
 const state = { spot: SPOTS[0][1][0], leave: null, hours: 2 };
 let model, now;
@@ -86,7 +86,6 @@ function leaving() {
   const today = localParts(now).day;
   for (let h = now; h <= now + AHEAD; h++) {
     const l = localParts(h);
-    if (l.hour < FIRST || l.hour > LAST) continue;
     $('leave').add(new Option(h === now ? 'Now' : `${label(h)}${l.day === today ? '' : ' tomorrow'}`, h));
   }
   state.leave = Number($('leave').value);

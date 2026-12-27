@@ -27,80 +27,80 @@
  },
  "mix": {
   "1": [
-   0.364,
-   0.75,
-   0.472
+   0.436,
+   0.778,
+   0.543
   ],
   "2": [
-   0.793,
-   0.713,
-   0.543
+   0.762,
+   0.723,
+   0.627
   ]
  },
  "hours": {
   "1": {
-   "outings": 2138,
-   "rained": 0.369,
+   "outings": 3621,
+   "rained": 0.378,
    "brier": {
-    "forecast": 0.3007,
-    "before": 0.1213,
-    "with radar": 0.0893
+    "forecast": 0.3109,
+    "before": 0.1266,
+    "with radar": 0.0953
    },
    "gain": [
-    0.032,
-    0.0243,
-    0.0404
+    0.0313,
+    0.0256,
+    0.0374
    ],
    "before": {
-    "caught_out": 0.0103,
-    "carried_for_nothing": 0.1403
+    "caught_out": 0.0119,
+    "carried_for_nothing": 0.1489
    },
    "with radar": {
-    "caught_out": 0.0023,
-    "carried_for_nothing": 0.1366
+    "caught_out": 0.0039,
+    "carried_for_nothing": 0.1345
    },
    "no gauge": {
     "brier": {
-     "borrowed forecast only": 0.1549,
-     "borrowed forecast with radar": 0.1098
+     "borrowed forecast only": 0.1584,
+     "borrowed forecast with radar": 0.1131
     },
     "gain": [
-     0.0453,
-     0.0379,
-     0.053
+     0.0454,
+     0.039,
+     0.0515
     ]
    }
   },
   "2": {
-   "outings": 2133,
-   "rained": 0.458,
+   "outings": 3614,
+   "rained": 0.473,
    "brier": {
-    "forecast": 0.2415,
-    "before": 0.1246,
-    "with radar": 0.0952
+    "forecast": 0.2581,
+    "before": 0.1339,
+    "with radar": 0.1017
    },
    "gain": [
-    0.0294,
-    0.0191,
-    0.0416
+    0.0322,
+    0.0237,
+    0.0415
    ],
    "before": {
     "caught_out": 0.0122,
-    "carried_for_nothing": 0.1444
+    "carried_for_nothing": 0.166
    },
    "with radar": {
-    "caught_out": 0.0014,
-    "carried_for_nothing": 0.1627
+    "caught_out": 0.0042,
+    "carried_for_nothing": 0.1519
    },
    "no gauge": {
     "brier": {
-     "borrowed forecast only": 0.1551,
-     "borrowed forecast with radar": 0.1137
+     "borrowed forecast only": 0.1629,
+     "borrowed forecast with radar": 0.1168
     },
     "gain": [
-     0.0415,
-     0.0322,
-     0.0519
+     0.046,
+     0.0384,
+     0.0537
     ]
    }
   }
