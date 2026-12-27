@@ -1,6 +1,6 @@
 // The same steps as src/probably_rain/advice.py. The network's image covers Metro Vancouver, one square per 0.01 degree.
 const LEADS = [10, 20, 30, 40, 50, 60, 90, 120], TOP = 154, LEFT = 265; // where the city starts in the whole picture (nowcast.CITY)
-const MIX = { 1: [0.364, 0.75, 0.472], 2: [0.793, 0.713, 0.543] }; // hours out -> how much the forecast and the radar each count
+const MIX = { 1: [0.436, 0.778, 0.543], 2: [0.762, 0.723, 0.627] }; // hours out -> how much the forecast and the radar each count
 const OUT = 60, WAIT_COST = 0.4, WORTH = 10;
 
 const SPOTS = [ // name, latitude, longitude, the station whose forecast it uses

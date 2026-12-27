@@ -16,7 +16,7 @@ from .download import DATA
 from .places import PLACES
 
 HOURS_OUT = (1, 2, 4, 8, 12)
-FIRST_START, LAST_START = 6, 20  # local hours people head out
+FIRST_START, LAST_START = 0, 23  # local hours to learn and answer for: all of them
 PUBLISH_DELAY = 2  # a run is only used from 2 hours after its start; it takes about that long to come out
 FIELDS = ["p06", "q06", "wsp", "gst", "tmp", "dpt", "sky", "vis"]
 STEPS = 16  # 3-hour steps kept per run: two days
