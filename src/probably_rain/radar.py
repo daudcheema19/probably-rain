@@ -1,6 +1,6 @@
 """Radar images around Vancouver, cut out of the US MRMS archive.
 
-python -m probably_rain.radar days       # choose the trial's rainy days
+python -m probably_rain.radar days       # choose the rainy days: the first 20 were the trial
 python -m probably_rain.radar download   # one image every 10 minutes; the full US image is never saved
 """
 
@@ -10,7 +10,7 @@ import re
 import sys
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +27,7 @@ DAYS_FILE = Path("radar_days.json")
 MISSING = -1
 
 
-def choose_days(train=14, test=6, seed=0):
+def choose_days(train=299, test=61, seed=0, trial=(14, 6)):
     """Random days from those with at least 3 wet hours downtown: 2021 to 2024 to learn from, 2025 to test on. 2026 stays untouched."""
     s = read_station(sorted((DATA / "stations").glob("harbour-*.json")))
     utc = pd.Timestamp("2020-01-01") + pd.to_timedelta(s.index - 1, unit="h")  # the hour the rain fell in
@@ -35,8 +35,10 @@ def choose_days(train=14, test=6, seed=0):
     wet = wet[wet >= 3]
     year = np.array([d.year for d in wet.index])
     r = np.random.default_rng(seed)
-    pick = lambda ok, n: sorted(str(d) for d in r.choice(wet.index[ok], n, replace=False))  # noqa: E731
-    return {"train": pick((year >= 2021) & (year <= 2024), train), "test": pick(year == 2025, test)}
+    pick = lambda days, n: sorted(str(d) for d in r.choice(sorted(days), n, replace=False))  # noqa: E731
+    pool = {"train": wet.index[(year >= 2021) & (year <= 2024)], "test": wet.index[year == 2025]}
+    first = {k: pick(pool[k], n) for k, n in zip(pool, trial)}
+    return {k: sorted(first[k] + pick({d for d in pool[k] if str(d) not in first[k]}, n - len(first[k]))) for k, n in zip(pool, (train, test))}
 
 
 def fetch(url, tries=4):
@@ -106,5 +108,11 @@ if __name__ == "__main__":
         print(DAYS_FILE.read_text())
     else:
         days = json.loads(DAYS_FILE.read_text())
-        for day in days["train"] + days["test"]:
-            download_day(day)
+        failed = []
+        with ProcessPoolExecutor(2) as pool:
+            jobs = {pool.submit(download_day, d): d for d in days["train"] + days["test"]}
+            for job in as_completed(jobs):
+                if job.exception():
+                    failed.append(jobs[job])
+                    print(jobs[job], "failed:", repr(job.exception())[:150], flush=True)
+        print("done;", len(failed), "failed, run again to retry them", flush=True)
