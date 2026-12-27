@@ -12,6 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+radar = ["eccodes>=2.40", "eccodeslib>=2.40", "opencv-python-headless>=4.10"]
 dev = ["playwright>=1.50", "pytest>=8"]
 
 [build-system]
@@ -23,3 +24,4 @@ packages = ["src/probably_rain"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
