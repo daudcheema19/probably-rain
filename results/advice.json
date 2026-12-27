@@ -1,0 +1,108 @@
+{
+ "learned_from": 15,
+ "test_days": 55,
+ "waiting_tuning_days": {
+  "moments": 5805,
+  "advised": 0.028,
+  "times": 161,
+  "days_with_advice": 10,
+  "minutes_waited": 30.807,
+  "rain_minutes_going_now": 34.286,
+  "rain_minutes_after_waiting": 17.205,
+  "less_rain": 0.789,
+  "same": 0.199,
+  "more_rain": 0.012
+ },
+ "waiting": {
+  "moments": 21285,
+  "advised": 0.055,
+  "times": 1166,
+  "days_with_advice": 50,
+  "minutes_waited": 35.0,
+  "rain_minutes_going_now": 39.717,
+  "rain_minutes_after_waiting": 21.681,
+  "less_rain": 0.781,
+  "same": 0.169,
+  "more_rain": 0.05
+ },
+ "mix": {
+  "1": [
+   0.364,
+   0.75,
+   0.472
+  ],
+  "2": [
+   0.793,
+   0.713,
+   0.543
+  ]
+ },
+ "hours": {
+  "1": {
+   "outings": 2138,
+   "rained": 0.369,
+   "brier": {
+    "forecast": 0.3007,
+    "before": 0.1213,
+    "with radar": 0.0893
+   },
+   "gain": [
+    0.032,
+    0.0243,
+    0.0404
+   ],
+   "before": {
+    "caught_out": 0.0103,
+    "carried_for_nothing": 0.1403
+   },
+   "with radar": {
+    "caught_out": 0.0023,
+    "carried_for_nothing": 0.1366
+   },
+   "no gauge": {
+    "brier": {
+     "borrowed forecast only": 0.1549,
+     "borrowed forecast with radar": 0.1098
+    },
+    "gain": [
+     0.0453,
+     0.0379,
+     0.053
+    ]
+   }
+  },
+  "2": {
+   "outings": 2133,
+   "rained": 0.458,
+   "brier": {
+    "forecast": 0.2415,
+    "before": 0.1246,
+    "with radar": 0.0952
+   },
+   "gain": [
+    0.0294,
+    0.0191,
+    0.0416
+   ],
+   "before": {
+    "caught_out": 0.0122,
+    "carried_for_nothing": 0.1444
+   },
+   "with radar": {
+    "caught_out": 0.0014,
+    "carried_for_nothing": 0.1627
+   },
+   "no gauge": {
+    "brier": {
+     "borrowed forecast only": 0.1551,
+     "borrowed forecast with radar": 0.1137
+    },
+    "gain": [
+     0.0415,
+     0.0322,
+     0.0519
+    ]
+   }
+  }
+ }
+}

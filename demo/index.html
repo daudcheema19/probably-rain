@@ -14,6 +14,7 @@
 <body>
 <main>
 <header>
+<a class="home" href="https://daudcheema.com/"><img src="https://daudcheema.com/assets/img/logo.svg" alt="" width="33" height="40">Daud Cheema</a>
 <h1>Probably Rain</h1>
 <p>Should you bring an umbrella in Vancouver today?</p>
 </header>
@@ -28,7 +29,7 @@
 </section>
 
 <section class="ask" aria-label="Your outing">
-<fieldset><legend>Where</legend><div class="chips" id="place"></div></fieldset>
+<fieldset><legend>Where</legend><select id="place" aria-label="Where"></select></fieldset>
 <fieldset><legend>Leaving</legend><select id="leave" aria-label="Leaving"></select></fieldset>
 <fieldset><legend>Out for</legend><div class="chips" id="hours"></div></fieldset>
 <fieldset><legend><label for="hate">How much do you hate carrying things?</label></legend>
@@ -37,15 +38,22 @@
 </section>
 </div>
 
+<section class="chances" id="soon" aria-label="The next two hours" hidden>
+<h3 id="soon-title"></h3>
+<div id="strip" role="img"></div>
+<div class="ends"><span>Now</span><span>1 hour</span><span>2 hours</span></div>
+</section>
+
 <section class="chances" aria-label="Chances">
 <h3>Wettest hour while you're out</h3>
 <div id="bars"></div>
 <p class="mono" id="compare"></p>
 </section>
 
-<footer>Forecast: US National Weather Service, through <a href="https://mesonet.agron.iastate.edu/mos/">Iowa State University</a>. Rain now: <a href="https://eccc-msc.github.io/open-data/en/licence/">Environment and Climate Change Canada</a>.</footer>
+<footer>Forecast: US National Weather Service, through <a href="https://mesonet.agron.iastate.edu/mos/">Iowa State University</a>. Rain now: <a href="https://eccc-msc.github.io/open-data/en/licence/">Environment and Climate Change Canada</a>. Radar: <a href="https://registry.opendata.aws/noaa-mrms-pds/">NOAA MRMS</a>.</footer>
 </main>
 <script src="model.js"></script>
+<script src="advice.js"></script>
 <script src="guy.js"></script>
 <script src="app.js"></script>
 </body>
