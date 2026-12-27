@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = ["playwright>=1.50", "pytest>=8"]
 
 [build-system]
 requires = ["hatchling"]

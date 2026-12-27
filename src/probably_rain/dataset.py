@@ -64,12 +64,15 @@ def read_station(paths):
     return o.reindex(np.arange(o.index.min(), o.index.max() + 1))  # gaps stay visible as missing hours
 
 
-def features(leave, n, runs, first, grid):
-    """Forecast features for leaving at each hour in `leave` (hours since 2020, UTC) and staying out n hours."""
-    i = np.searchsorted(runs, leave - PUBLISH_DELAY, side="right") - 1
+def features(leave, n, runs, first, grid, asked=0):
+    """Forecast features for leaving at each hour in `leave` (hours since 2020, UTC) and staying out n hours.
+
+    `asked` is how many hours before leaving you ask; only runs out by then are used.
+    """
+    i = np.searchsorted(runs, leave - asked - PUBLISH_DELAY, side="right") - 1
     seen = i >= 0
     i = np.maximum(i, 0)
-    seen &= leave - runs[i] <= 12  # nothing recent enough: no forecast
+    seen &= leave - asked - runs[i] <= 12  # nothing recent enough: no forecast
     get = lambda mark, field: np.where((mark - first[i] >= 0) & (mark - first[i] < STEPS), grid[i, np.clip(mark - first[i], 0, STEPS - 1), FIELDS.index(field)], np.nan)  # noqa: E731
 
     b0 = leave // 6 + 1  # the block you leave in ends at 6 * b0
@@ -100,7 +103,7 @@ def calendar(leave):
     return pd.DataFrame({"start": local.hour, "month_sin": np.sin(year), "month_cos": np.cos(year), "date": local.date})
 
 
-def outings(place, runs, first, grid, station):
+def outings(place, runs, first, grid, station, asked=0):
     """Every outing of each length at one station. Rain stamped at an hour fell in the hour before it."""
     leave = station.index.to_numpy()
     cal = calendar(leave)
@@ -109,9 +112,11 @@ def outings(place, runs, first, grid, station):
     rows = []
     for n in HOURS_OUT:
         ahead = lambda s, n=n: s.rolling(n, min_periods=n).max().shift(-n).to_numpy()  # hours t+1 .. t+n  # noqa: E731
-        r = pd.concat([cal, features(leave, n, runs, first, grid)], axis=1)
+        r = pd.concat([cal, features(leave, n, runs, first, grid, asked)], axis=1)
         r = r.assign(place=place, hours=n, leave=leave, fell_last=fell.to_numpy(), fell_last3=fell.rolling(3, min_periods=1).sum().to_numpy(),
                  fell_max=ahead(fell), blew_max=ahead(blew))
+        if asked:
+            r[OBSERVED_FEATURES] = np.nan  # not measured yet when you ask
         rows.append(r[day])
     t = pd.concat(rows, ignore_index=True).dropna(subset=["fell_max", "pop_max"])
     t["level"] = rain_level(t.fell_max.round(2))
@@ -119,9 +124,14 @@ def outings(place, runs, first, grid, station):
     return t.reset_index(drop=True)
 
 
-def load(data=DATA):
+ASK_AHEAD = (6, 12, 18)  # hours ahead, to learn answers for leaving later
+
+
+def load(data=DATA, asked=(0,)):
+    """Outings at every station, asking at the door and, if wanted, some hours before."""
     out = []
     for i, p in enumerate(PLACES):
         f = read_forecasts(sorted(Path(data, "forecasts").glob(f"{p.key}-*.csv")))
-        out.append(outings(i, *newest_known(f), read_station(sorted(Path(data, "stations").glob(f"{p.key}-*.json")))))
+        known, station = newest_known(f), read_station(sorted(Path(data, "stations").glob(f"{p.key}-*.json")))
+        out += [outings(i, *known, station, a).assign(asked=a) for a in asked]
     return pd.concat(out, ignore_index=True)
