@@ -1,0 +1,405 @@
+{
+ "train_outings": 465002,
+ "test_outings": 80326,
+ "train_days": 2160,
+ "test_days": 359,
+ "test_first": "2026-01-01",
+ "test_last": "2026-12-25",
+ "rained_share": 0.2049,
+ "brier_rain": {
+  "forecast": 0.0971,
+  "ours": 0.066,
+  "ours without the last hours' rain": 0.0736,
+  "always the average": 0.1631
+ },
+ "brier_steady": {
+  "ours": 0.0411,
+  "always the average": 0.0987
+ },
+ "reliability": {
+  "forecast": [
+   {
+    "said": 0.01,
+    "happened": 0.02,
+    "outings": 39471
+   },
+   {
+    "said": 0.087,
+    "happened": 0.047,
+    "outings": 9083
+   },
+   {
+    "said": 0.191,
+    "happened": 0.091,
+    "outings": 3891
+   },
+   {
+    "said": 0.292,
+    "happened": 0.159,
+    "outings": 2608
+   },
+   {
+    "said": 0.393,
+    "happened": 0.203,
+    "outings": 2467
+   },
+   {
+    "said": 0.497,
+    "happened": 0.285,
+    "outings": 2538
+   },
+   {
+    "said": 0.595,
+    "happened": 0.315,
+    "outings": 2313
+   },
+   {
+    "said": 0.693,
+    "happened": 0.385,
+    "outings": 2120
+   },
+   {
+    "said": 0.798,
+    "happened": 0.52,
+    "outings": 2898
+   },
+   {
+    "said": 0.905,
+    "happened": 0.591,
+    "outings": 3698
+   },
+   {
+    "said": 0.986,
+    "happened": 0.869,
+    "outings": 9239
+   }
+  ],
+  "ours": [
+   {
+    "said": 0.012,
+    "happened": 0.017,
+    "outings": 47676
+   },
+   {
+    "said": 0.089,
+    "happened": 0.112,
+    "outings": 9324
+   },
+   {
+    "said": 0.196,
+    "happened": 0.251,
+    "outings": 3863
+   },
+   {
+    "said": 0.298,
+    "happened": 0.315,
+    "outings": 2477
+   },
+   {
+    "said": 0.399,
+    "happened": 0.392,
+    "outings": 1828
+   },
+   {
+    "said": 0.497,
+    "happened": 0.467,
+    "outings": 1641
+   },
+   {
+    "said": 0.6,
+    "happened": 0.553,
+    "outings": 1596
+   },
+   {
+    "said": 0.703,
+    "happened": 0.656,
+    "outings": 1676
+   },
+   {
+    "said": 0.801,
+    "happened": 0.767,
+    "outings": 2073
+   },
+   {
+    "said": 0.908,
+    "happened": 0.91,
+    "outings": 3490
+   },
+   {
+    "said": 0.976,
+    "happened": 0.988,
+    "outings": 4682
+   }
+  ]
+ },
+ "hate_carrying": {
+  "0.5": {
+   "Never carry anything": {
+    "cost": 0.1457,
+    "caught_out": 0.111,
+    "carried_for_nothing": 0.0,
+    "carried": 0.0
+   },
+   "Always take an umbrella": {
+    "cost": 0.0676,
+    "caught_out": 0.0016,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Always wear a jacket": {
+    "cost": 0.0841,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Umbrella if the forecast says 30% or more": {
+    "cost": 0.0406,
+    "caught_out": 0.0036,
+    "carried_for_nothing": 0.1457,
+    "carried": 0.3289
+   },
+   "Umbrella if the forecast says 50% or more": {
+    "cost": 0.042,
+    "caught_out": 0.006,
+    "carried_for_nothing": 0.0979,
+    "carried": 0.2694
+   },
+   "Forecast as published + our decision rule": {
+    "cost": 0.0398,
+    "caught_out": 0.0086,
+    "carried_for_nothing": 0.0752,
+    "carried": 0.2334
+   },
+   "Probably Rain": {
+    "cost": 0.0362,
+    "caught_out": 0.006,
+    "carried_for_nothing": 0.0623,
+    "carried": 0.2283
+   },
+   "Perfect hindsight": {
+    "cost": 0.0248,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.0,
+    "carried": 0.205
+   },
+   "gain_over": {
+    "Never carry anything": [
+     0.1096,
+     0.0759,
+     0.1427
+    ],
+    "Always take an umbrella": [
+     0.0314,
+     0.0286,
+     0.0346
+    ],
+    "Always wear a jacket": [
+     0.0479,
+     0.0441,
+     0.052
+    ],
+    "Umbrella if the forecast says 30% or more": [
+     0.0044,
+     0.003,
+     0.0059
+    ],
+    "Umbrella if the forecast says 50% or more": [
+     0.0058,
+     0.0039,
+     0.0077
+    ],
+    "Forecast as published + our decision rule": [
+     0.0036,
+     0.0024,
+     0.0048
+    ]
+   },
+   "answers": {
+    "nothing": 0.62,
+    "hood": 0.152,
+    "umbrella": 0.188,
+    "jacket": 0.04
+   }
+  },
+  "1.0": {
+   "Never carry anything": {
+    "cost": 0.1457,
+    "caught_out": 0.111,
+    "carried_for_nothing": 0.0,
+    "carried": 0.0
+   },
+   "Always take an umbrella": {
+    "cost": 0.1176,
+    "caught_out": 0.0016,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Always wear a jacket": {
+    "cost": 0.1541,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Umbrella if the forecast says 30% or more": {
+    "cost": 0.057,
+    "caught_out": 0.0036,
+    "carried_for_nothing": 0.1457,
+    "carried": 0.3289
+   },
+   "Umbrella if the forecast says 50% or more": {
+    "cost": 0.0555,
+    "caught_out": 0.006,
+    "carried_for_nothing": 0.0979,
+    "carried": 0.2694
+   },
+   "Forecast as published + our decision rule": {
+    "cost": 0.056,
+    "caught_out": 0.0104,
+    "carried_for_nothing": 0.0667,
+    "carried": 0.2187
+   },
+   "Probably Rain": {
+    "cost": 0.0495,
+    "caught_out": 0.0115,
+    "carried_for_nothing": 0.0325,
+    "carried": 0.1795
+   },
+   "Perfect hindsight": {
+    "cost": 0.0335,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.0,
+    "carried": 0.111
+   },
+   "gain_over": {
+    "Never carry anything": [
+     0.0962,
+     0.0656,
+     0.1266
+    ],
+    "Always take an umbrella": [
+     0.0681,
+     0.0624,
+     0.0745
+    ],
+    "Always wear a jacket": [
+     0.1046,
+     0.0976,
+     0.1116
+    ],
+    "Umbrella if the forecast says 30% or more": [
+     0.0075,
+     0.0052,
+     0.0103
+    ],
+    "Umbrella if the forecast says 50% or more": [
+     0.006,
+     0.0041,
+     0.0081
+    ],
+    "Forecast as published + our decision rule": [
+     0.0065,
+     0.0045,
+     0.0087
+    ]
+   },
+   "answers": {
+    "nothing": 0.69,
+    "hood": 0.131,
+    "umbrella": 0.158,
+    "jacket": 0.021
+   }
+  },
+  "2.0": {
+   "Never carry anything": {
+    "cost": 0.1457,
+    "caught_out": 0.111,
+    "carried_for_nothing": 0.0,
+    "carried": 0.0
+   },
+   "Always take an umbrella": {
+    "cost": 0.2176,
+    "caught_out": 0.0016,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Always wear a jacket": {
+    "cost": 0.2941,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.795,
+    "carried": 1.0
+   },
+   "Umbrella if the forecast says 30% or more": {
+    "cost": 0.0899,
+    "caught_out": 0.0036,
+    "carried_for_nothing": 0.1457,
+    "carried": 0.3289
+   },
+   "Umbrella if the forecast says 50% or more": {
+    "cost": 0.0824,
+    "caught_out": 0.006,
+    "carried_for_nothing": 0.0979,
+    "carried": 0.2694
+   },
+   "Forecast as published + our decision rule": {
+    "cost": 0.0851,
+    "caught_out": 0.0106,
+    "carried_for_nothing": 0.0654,
+    "carried": 0.217
+   },
+   "Probably Rain": {
+    "cost": 0.07,
+    "caught_out": 0.0225,
+    "carried_for_nothing": 0.0123,
+    "carried": 0.1312
+   },
+   "Perfect hindsight": {
+    "cost": 0.0483,
+    "caught_out": 0.0,
+    "carried_for_nothing": 0.0,
+    "carried": 0.111
+   },
+   "gain_over": {
+    "Never carry anything": [
+     0.0758,
+     0.0503,
+     0.101
+    ],
+    "Always take an umbrella": [
+     0.1477,
+     0.1365,
+     0.1592
+    ],
+    "Always wear a jacket": [
+     0.2241,
+     0.2117,
+     0.2366
+    ],
+    "Umbrella if the forecast says 30% or more": [
+     0.0199,
+     0.0148,
+     0.026
+    ],
+    "Umbrella if the forecast says 50% or more": [
+     0.0124,
+     0.009,
+     0.0167
+    ],
+    "Forecast as published + our decision rule": [
+     0.0152,
+     0.0108,
+     0.0198
+    ]
+   },
+   "answers": {
+    "nothing": 0.753,
+    "hood": 0.116,
+    "umbrella": 0.123,
+    "jacket": 0.008
+   }
+  }
+ },
+ "brier_wind": {
+  "forecast": 0.0291,
+  "ours": 0.0092
+ }
+}
