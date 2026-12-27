@@ -3,7 +3,7 @@
 It sees the last four radar images, the clouds slid forward to each time, and how often it rained at each square on the
 learning days, and gives the chance of rain at every square 10 to 120 minutes ahead.
 
-gpu train 25 rain -- .venv-gpu/bin/python -m probably_rain.learn 12     # minutes of training; runs on a CPU too, slowly
+gpu train 60 rain -- scripts/train_rain.sh     # or: python -m probably_rain.learn 30, the minutes of training
 """
 
 import json
@@ -23,38 +23,79 @@ from .download import DATA
 from .nowcast import CITY, LEADS, PAST, RAINING, as_picture, load_day, motion, nearby, slide
 from .radar import DAYS_FILE, STEP
 
-N_CHECK = 3  # learning days held back to decide when to stop
+N_CHECK = 20  # every 20th learning day is held back to decide when to stop
+CHECK_EVERY = 300
+SIMPLE = DATA / "simple_by_day.json"
 CROP = 192
 BATCH = 32
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 PAD = 64  # surroundings shown around the city when testing
 
 
-READY = DATA / "prepared"  # on disk, so a training job only ever holds one day in memory
+READY = DATA / "ready"  # one byte per square, so 300 days fit on the GPU
+UNKNOWN = 255
+WET = int(as_picture(np.float32(RAINING)))  # squares at this level or above count as raining
+FUTURE = max(LEADS) // STEP
 
 
-def ready(day):
-    return tuple(np.load(READY / f"{day}-{k}.npy", mmap_mode="r") for k in "xy")
+def pack(rain):
+    """as_picture, but exact about raining or not, and with squares that have no measurement marked."""
+    level = np.minimum(as_picture(rain), UNKNOWN - 1)
+    level = np.where(np.nan_to_num(rain) >= RAINING, np.maximum(level, WET), np.minimum(level, WET - 1))
+    return np.where(np.isnan(rain), UNKNOWN, level).astype(np.uint8)
 
 
 def prepare(day):
-    """Every usable moment of a day: inputs as bytes, and whether it rained at each lead (2 = unknown)."""
-    if (READY / f"{day}-y.npy").exists():
+    """Packed images, how the rain moves at each usable moment, and (test days) the scores of the simple methods."""
+    if (READY / f"{day}.npz").exists():
         return
     cv2.setNumThreads(1)
     rain = load_day(day)
-    pics = np.stack([as_picture(r) for r in rain])
-    x, y = [], []
-    for t in range(PAST - 1, len(rain) - max(LEADS) // STEP):
-        flow = motion(rain[t - PAST + 1:t + 1])
-        x.append(np.concatenate([pics[t - PAST + 1:t + 1], np.stack([as_picture(slide(rain[t], flow, k // STEP)) for k in LEADS])]))
-        then = np.stack([rain[t + k // STEP] for k in LEADS])
-        y.append(np.where(np.isnan(then), 2, then >= RAINING).astype(np.uint8))
+    flow = np.stack([motion(rain[t - PAST + 1:t + 1])[::8, ::8] for t in range(PAST - 1, len(rain) - FUTURE)])
     READY.mkdir(parents=True, exist_ok=True)
-    for k, v in (("x", x), ("y", y)):  # y last: its presence means the day is done
-        tmp = READY / f"{day}-{k}.{os.getpid()}.npy"
-        np.save(tmp, np.stack(v))
-        tmp.rename(READY / f"{day}-{k}.npy")
+    tmp = READY / f"{day}.{os.getpid()}.npz"
+    np.savez(tmp, pics=np.stack([pack(r) for r in rain]), flow=flow.astype(np.float32))
+    tmp.rename(READY / f"{day}.npz")
+
+
+def ready(day):
+    with np.load(READY / f"{day}.npz") as z:
+        return torch.from_numpy(z["pics"]), torch.from_numpy(z["flow"])
+
+
+def slid(now, flow, rows, cols):
+    """nowcast.slide on the GPU, for a batch: every lead, only for the wanted squares. now is a packed image."""
+    h, w = now.shape[-2:]
+    known = torch.where(now == UNKNOWN, 0, now).float() / 255
+    mm = torch.expm1(known * np.log1p(100)) / 5
+    y, x = torch.meshgrid(rows.float(), cols.float(), indexing="ij") if rows.dim() == 1 else (None, None)
+    if y is None:  # a different box for each item
+        y, x = rows.float()[:, :, None].expand(-1, -1, cols.shape[1]), cols.float()[:, None].expand(-1, rows.shape[1], -1)
+    else:
+        y, x = y.expand(len(now), -1, -1), x.expand(len(now), -1, -1)
+    fh, fw = flow.shape[1:3]
+    flow = flow.permute(0, 3, 1, 2)
+    at = lambda f, px, py, sx, sy: F.grid_sample(f, torch.stack([px / sx * 2 - 1, py / sy * 2 - 1], -1), padding_mode="border", align_corners=True)  # noqa: E731
+    out = []
+    for step in range(1, FUTURE + 1):
+        d = at(flow, x, y, 8 * (fw - 1), 8 * (fh - 1))
+        x, y = x - d[:, 0], y - d[:, 1]
+        if step * STEP in LEADS:
+            rain = at(mm[:, None], x, y, w - 1, h - 1)[:, 0]
+            out.append((torch.log1p(rain * 5) / np.log1p(100)).clamp(0, 1))
+    return torch.stack(out, 1)
+
+
+def view(pics, flow, rows, cols, usual):
+    """What the network sees and what happened next. pics: past and future images, whole; rows and cols: the squares wanted."""
+    pics, flow = pics.to(DEVICE), flow.to(DEVICE)
+    each = torch.arange(len(pics), device=DEVICE)[:, None, None]
+    r, c = (rows, cols) if rows.dim() == 2 else (rows.expand(len(pics), -1), cols.expand(len(pics), -1))
+    box = pics.permute(0, 2, 3, 1)[each, r[:, :, None], c[:, None]].permute(0, 3, 1, 2)
+    past = torch.where(box[:, :PAST] == UNKNOWN, 0, box[:, :PAST]).float() / 255
+    then = box[:, [PAST - 1 + k // STEP for k in LEADS]]
+    y = torch.where(then == UNKNOWN, 2, (then >= WET).to(torch.uint8))
+    return torch.cat([past, slid(pics[:, PAST - 1], flow, rows, cols), usual[r[:, :, None], c[:, None]][:, None]], 1), y
 
 
 class Block(nn.Module):
@@ -97,16 +138,20 @@ def city_box():
 
 
 @torch.no_grad()
-def city_chances(net, x, usual):
+def city_chances(net, pics, flow, usual, every=1):
+    """Chances and what happened, for the city, at each moment of a day."""
     rows, cols, inner = city_box()
+    rows, cols = (torch.arange(q.start, q.stop, device=DEVICE) for q in (rows, cols))
     net.eval()
-    out = []
-    for i in range(0, len(x), 16):
-        b = torch.from_numpy(np.array(x[i:i + 16, :, rows, cols])).to(DEVICE).float() / 255
-        b = torch.cat([b, usual[None, None, rows, cols].expand(len(b), 1, -1, -1)], 1)
-        out.append(torch.sigmoid(net(b))[:, :, inner[0], inner[1]].float().cpu().numpy())
+    p, y = [], []
+    ts = range(0, len(flow), every)
+    for i in range(0, len(ts), 16):
+        some = ts[i:i + 16]
+        a, b = view(torch.stack([pics[t:t + PAST + FUTURE] for t in some]), flow[list(some)], rows, cols, usual)
+        p.append(torch.sigmoid(net(a))[:, :, inner[0], inner[1]].float().cpu().numpy())
+        y.append(b[:, :, inner[0], inner[1]].cpu().numpy())
     net.train()
-    return np.concatenate(out)
+    return np.concatenate(p), np.concatenate(y)
 
 
 def tally(p, y):
@@ -115,86 +160,101 @@ def tally(p, y):
     return (((p - (y == 1)) ** 2) * ok).sum((0, 2, 3)) / ok.sum((0, 2, 3))
 
 
+def get_ready():
+    """The slow part that needs no GPU. Days that failed to download are left out."""
+    days = {k: [d for d in v if (DATA / "radar" / f"{d}.npz").exists()] for k, v in json.loads(DAYS_FILE.read_text()).items()}
+    with ProcessPoolExecutor(5) as pool:
+        list(pool.map(prepare, days["train"] + days["test"]))
+        old = json.loads(SIMPLE.read_text()) if SIMPLE.exists() else {}
+        new = [d for d in days["test"] if d not in old]
+        SIMPLE.write_text(json.dumps(old | dict(zip(new, pool.map(simple, new)))))
+    print("ready:", len(days["train"]), "learning days,", len(days["test"]), "test days", flush=True)
+    return days
+
+
 def main(minutes=12.0):
     torch.manual_seed(0)
     rng = np.random.default_rng(0)
     torch.set_num_threads(max(1, os.cpu_count() // 2))
     torch.backends.cudnn.benchmark = True
-    days = json.loads(DAYS_FILE.read_text())
-    learn, check = days["train"][:-N_CHECK], days["train"][-N_CHECK:]
-    with ProcessPoolExecutor(3) as pool:
-        list(pool.map(prepare, days["train"] + days["test"]))
-        base = dict(zip(days["test"], pool.map(simple, days["test"])))
+    days = get_ready()
+    learn, check = days["train"][::N_CHECK], []
+    check, learn = learn, [d for d in days["train"] if d not in learn]
+    parts = [ready(d) for d in learn[:1]]
+    size = len(learn) * parts[0][0].numel()
+    room = torch.cuda.mem_get_info()[0] if DEVICE == "cuda" else 0
+    home = DEVICE if room > size + 4.5e9 else "cpu"  # otherwise the images stay on disk
+    shape = (len(learn), *parts[0][0].shape)
+    pics = torch.empty(shape, dtype=torch.uint8, device=home) if home != "cpu" else torch.from_numpy(np.memmap(READY / "all.bin", np.uint8, "w+", shape=shape))
+    flows = torch.empty((len(learn), *parts[0][1].shape), device=DEVICE)
+    often = 0
+    for i, d in enumerate(learn):
+        a, b = ready(d)
+        pics[i], flows[i] = a, b
+        often = often + ((a >= WET) & (a < UNKNOWN)).float().mean(0) / len(learn)
     # How often it rained at each square, smoothed: mountains wring out more rain. From the learning days only.
-    often = np.mean([(ready(d)[1][:, 0] == 1).mean(0) for d in learn], axis=0).astype(np.float32)
+    often = often.numpy()
     usual = torch.from_numpy(cv2.GaussianBlur(often, (0, 0), 6) / often.mean()).to(DEVICE) / 4
-    shapes = [[a.shape for a in ready(d)] for d in learn]
-    xs, ys = (torch.empty((sum(a[k][0] for a in shapes), *shapes[0][k][1:]), dtype=torch.uint8, device=DEVICE) for k in (0, 1))
-    at = 0
-    for d in learn:
-        x, y = ready(d)
-        xs[at:at + len(x)], ys[at:at + len(y)] = torch.from_numpy(np.array(x)).to(DEVICE), torch.from_numpy(np.array(y)).to(DEVICE)
-        at += len(x)
-    held = {d: tuple(np.array(a[::4]) for a in ready(d)) for d in check}
+    held = [ready(d) for d in check]
+    print(f"{len(learn)} days to learn, {len(check)} held back, {size / 1e9:.1f} GB on {home}", flush=True)
     net = Net().to(DEVICE)
     opt = torch.optim.AdamW(net.parameters(), 2e-3, weight_decay=0.02)
-    print("moments", len(xs), "weights", sum(p.numel() for p in net.parameters()), flush=True)
+    print("moments", flows.shape[0] * flows.shape[1], "weights", sum(p.numel() for p in net.parameters()), flush=True)
     t0, step, best, state, seen = time.time(), 0, 9.0, None, []
     while (gone := (time.time() - t0) / 60) < minutes:
         for g in opt.param_groups:
             g["lr"] = 2e-3 * min(1, step / 100) * (0.02 + 0.98 * 0.5 * (1 + np.cos(np.pi * min(1, gone / minutes))))
-        bx, by = [], []
-        for i in rng.integers(0, len(xs), BATCH):
-            if rng.random() < 0.6:  # around the city
-                r, c = CITY[0].start - rng.integers(0, CROP - 60), CITY[1].start - rng.integers(0, CROP - 90)
-            else:
-                r, c = rng.integers(0, xs.shape[2] - CROP), rng.integers(0, xs.shape[3] - CROP)
-            box = (slice(r, r + CROP), slice(c, c + CROP))
-            bx.append(torch.cat([xs[int(i)][:, *box].float() / 255, usual[None, *box]]))
-            by.append(ys[int(i)][:, *box])
+        day, t = rng.integers(0, len(learn), BATCH), rng.integers(0, flows.shape[1], BATCH)
+        city = rng.random(BATCH) < 0.6  # mostly around the city
+        h, w = usual.shape
+        rows = np.where(city, CITY[0].start - rng.integers(0, CROP - 60, BATCH), rng.integers(0, h - CROP, BATCH))
+        cols = np.where(city, CITY[1].start - rng.integers(0, CROP - 90, BATCH), rng.integers(0, w - CROP, BATCH))
+        rows, cols = (torch.from_numpy(v[:, None] + np.arange(CROP)).to(DEVICE) for v in (rows, cols))
+        x, y = view(torch.stack([pics[d, k:k + PAST + FUTURE] for d, k in zip(day, t)]), flows[day, t], rows, cols, usual)
         with torch.autocast(DEVICE, torch.bfloat16):
-            logits = net(torch.stack(bx))
-        loss = loss_of(logits.float(), torch.stack(by))
+            logits = net(x)
+        loss = loss_of(logits.float(), y)
         opt.zero_grad()
         loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)
         opt.step()
         step += 1
-        if step % 150 == 0:
-            score = float(np.mean([tally(city_chances(net, x, usual), y[:, :, *CITY]) for x, y in held.values()]))
+        if step % CHECK_EVERY == 0:
+            score = float(np.mean([tally(*city_chances(net, *day, usual, every=12)) for day in held]))
             seen.append([step, round(score, 5)])
             print(f"{gone:.1f} min, step {step}, loss {loss.item():.3f}, held-back days {score:.5f}", flush=True)
             if score < best:
                 best, state = score, {k: v.clone() for k, v in net.state_dict().items()}
     net.load_state_dict(state)
-    torch.save({"net": {k: v.cpu() for k, v in state.items()}, "usual": usual.cpu()}, "data/nowcast.pt")
-    evaluate(net, usual, days, seen, base)
+    trial = "-practice" if minutes < 2 else ""
+    torch.save({"net": {k: v.cpu() for k, v in state.items()}, "usual": usual.cpu()}, DATA / f"nowcast{trial}.pt")
+    evaluate(net, usual, days, seen, DATA / "practice.json" if trial else Path("results/nowcast_learned.json"))
 
 
 def simple(day):
     """Brier score per lead of the simple methods, with the blur chosen on the learning days."""
     cv2.setNumThreads(1)
     fit = json.loads(Path("results/nowcast_simple.json").read_text())["spread"]
-    rain, y = load_day(day), ready(day)[1][:, :, *CITY]
+    rain = load_day(day)
+    then = np.stack([[rain[t + k // STEP][CITY] for k in LEADS] for t in range(PAST - 1, len(rain) - FUTURE)])
+    y = np.where(np.isnan(then), 2, then >= RAINING).astype(np.uint8)
     p = {m: np.zeros(y.shape, np.float32) for m in fit}
     for i, t in enumerate(range(PAST - 1, len(rain) - max(LEADS) // STEP)):
         flow = motion(rain[t - PAST + 1:t + 1])
         for j, k in enumerate(LEADS):
             p["stay"][i, j] = nearby(np.nan_to_num(rain[t]), fit["stay"][j])[CITY]
             p["slide"][i, j] = nearby(slide(rain[t], flow, k // STEP), fit["slide"][j])[CITY]
-    return {m: tally(q, y) for m, q in p.items()}
+    return {m: tally(q, y).round(5).tolist() for m, q in p.items()}
 
 
-def evaluate(net, usual, days, seen, base):
-    per_day = {}
+def evaluate(net, usual, days, seen, path):
+    per_day, base = {}, json.loads(SIMPLE.read_text())
     for d in days["test"]:
-        x, y = ready(d)
-        y = y[:, :, *CITY]
-        row = {"ours": tally(city_chances(net, x, usual), y), **base[d]}
-        per_day[d] = {k: v.round(5).tolist() for k, v in row.items()} | {"rained": round(float((y == 1).mean()), 3)}
+        p, y = city_chances(net, *ready(d), usual)
+        per_day[d] = {"ours": tally(p, y).round(5).tolist(), **base[d], "rained": round(float((y == 1).mean()), 3)}
     mean = {k: np.mean([v[k] for v in per_day.values()], 0).round(5).tolist() for k in ("ours", "stay", "slide")}
     out = {"leads": LEADS, "brier": mean, "days": per_day, "held_back": seen}
-    Path("results/nowcast_learned.json").write_text(json.dumps(out, indent=1))
+    path.write_text(json.dumps(out, indent=1))
     print(json.dumps({"leads": LEADS, "brier": mean}))
     for d, v in per_day.items():
         print(d, "rained", v["rained"], "average over leads", {k: round(float(np.mean(v[k])), 4) for k in ("ours", "stay", "slide")})
