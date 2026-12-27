@@ -27,8 +27,11 @@ Trained on 2020 to 2025, tested on 80,326 possible outings from 2026 (1 to 12 ho
 
 ## Radar, in progress
 
-A small U-Net predicts rain up to two hours ahead from four radar images. Trained on 14 rainy days and tested on six from 2025, its
-Brier score at 30 minutes is 0.082, against 0.097 for sliding the clouds forward and 0.111 for assuming nothing moves. It isn't in the demo yet.
+A small U-Net predicts rain up to two hours ahead from four radar images. Trained on 299 days and tested on 55 from 2025 that no
+earlier version was tested on, its Brier score at 30 minutes is 0.072, against 0.097 for sliding the clouds forward and 0.107 for assuming
+nothing moves. At 60 minutes it is 0.097, against 0.122 and 0.132. It isn't in the demo yet.
+
+`results/nowcast_learned.json` lists every test day, including six from an earlier trial that are left out of these averages.
 
 ## Run it
 
