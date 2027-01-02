@@ -38,11 +38,11 @@ function features(runs, leave, n, newest, fell) {
   const all = (from, to, field) => { const v = []; for (let m = from; m <= to; m++) { const x = valueAt(runs, i, m, field); if (x !== null) v.push(x); } return v; };
   const max = (v) => (v.length ? Math.max(...v) : null), min = (v) => (v.length ? Math.min(...v) : null);
   const sum = (v) => v.reduce((a, b) => a + b, 0), mean = (v) => (v.length ? sum(v) / v.length : null);
-  const b0 = Math.floor(leave / 6) + 1, b1 = Math.floor((leave + n - 1) / 6) + 1, pop = [], amount = [];
+  const b0 = Math.floor(leave / 6) + 1, b1 = Math.floor((leave + n - 1) / 6) + 1, pop = [], amount = [], amountAll = [];
   for (let b = b0; b <= b1; b++) {
     const p = valueAt(runs, i, b * 2, 'p06'), q = valueAt(runs, i, b * 2, 'q06');
     if (p === null) return null;
-    pop.push(p); if (q !== null) amount.push(q);
+    pop.push(p); amountAll.push(q); if (q !== null) amount.push(q);
   }
   const m0 = Math.floor(leave / 3), m1 = Math.ceil((leave + n) / 3), gaps = [];
   for (let m = m0; m <= m1; m++) { const t = valueAt(runs, i, m, 'tmp'), d = valueAt(runs, i, m, 'dpt'); if (t !== null && d !== null) gaps.push(t - d); }
@@ -50,7 +50,10 @@ function features(runs, leave, n, newest, fell) {
   return {
     hours: n, start: local.hour, month_sin: Math.sin(year), month_cos: Math.cos(year),
     pop_max: max(pop), pop_mean: mean(pop), pop_before: valueAt(runs, i, (b0 - 1) * 2, 'p06'), pop_after: valueAt(runs, i, (b1 + 1) * 2, 'p06'),
-    amount_max: max(amount), amount_sum: sum(amount), wind_max: max(all(m0, m1, 'wsp')), gust_max: max(all(m0, m1, 'gst')),
+    pop_first: pop[0], pop_last: pop[pop.length - 1],
+    amount_max: max(amount), amount_sum: sum(amount), amount_first: amountAll[0], amount_last: amountAll[amountAll.length - 1],
+    wind_max: max(all(m0, m1, 'wsp')), gust_max: max(all(m0, m1, 'gst')),
+    wind_first: valueAt(runs, i, m0, 'wsp'), gust_first: valueAt(runs, i, m0, 'gst'),
     temp_mean: mean(all(m0, m1, 'tmp')), dew_gap: mean(gaps), sky_max: max(all(m0, m1, 'sky')), sky_min: min(all(m0, m1, 'sky')),
     vis_min: min(all(m0, m1, 'vis')), lead: leave - runs[i].run,
     fell_last: fell ? fell[0] : null, fell_last3: fell && known(fell[0]) ? sum(fell.filter(known)) : null,

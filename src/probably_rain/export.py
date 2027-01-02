@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .dataset import ASK_AHEAD, FEATURES, load
+from .dataset import ASK_AHEAD, DEMO_FEATURES, load
 from .decide import CARRY, CHOICES, WET_CALM, WET_WINDY
 from .evaluate import learn_from
 from .model import Corrector
@@ -30,14 +30,16 @@ def trees(m):
 
 def main(demo=Path("demo")):
     t = learn_from(load(asked=(0, *ASK_AHEAD)))
-    model = Corrector().fit(t)
-    out = {"features": FEATURES, "places": [vars(p) for p in PLACES], "choices": CHOICES, "wet_calm": WET_CALM.tolist(), "wet_windy": WET_WINDY.tolist(),
+    # The page has one set of trees and only fetches three hours of station rain, so it uses the
+    # demo feature set and a global model; the per-duration Python model is for evaluate/compare.
+    model = Corrector(DEMO_FEATURES, per_duration=False).fit(t)
+    out = {"features": DEMO_FEATURES, "places": [vars(p) for p in PLACES], "choices": CHOICES, "wet_calm": WET_CALM.tolist(), "wet_windy": WET_WINDY.tolist(),
            "carry": CARRY.tolist(), "learned_until": str(t.date.max()), "rain": [trees(m) for m in model.rain], "wind": trees(model.wind)}
     demo.mkdir(exist_ok=True)
     (demo / "model.json").write_text(json.dumps(out, separators=(",", ":"), allow_nan=False))
     s = t.sample(300, random_state=1)
     p, w = model.predict(s)
-    rows = [[None if np.isnan(x) else float(x) for x in r] for r in s[FEATURES].to_numpy(dtype=float)]
+    rows = [[None if np.isnan(x) else float(x) for x in r] for r in s[DEMO_FEATURES].to_numpy(dtype=float)]
     Path("tests/model_cases.json").write_text(json.dumps({"rows": rows, "levels": np.round(p, 6).tolist(), "windy": np.round(w, 6).tolist()}, separators=(",", ":")))
     print("outings", len(t), "until", t.date.max(), "model", (demo / "model.json").stat().st_size // 1000, "kB")
 

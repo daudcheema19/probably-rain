@@ -33,9 +33,10 @@ class Page(nn.Module):
         self.register_buffer("cols", torch.arange(cols.start, cols.stop))
 
     def forward(self, pics, flow):
-        past = pics[:, :, self.box[0], self.box[1]]
-        past = torch.where(past == UNKNOWN, 0, past).float() / 255
-        x = torch.cat([past, slid(pics[:, PAST - 1], flow, self.rows, self.cols), self.usual], 1)
+        raw = pics[:, :, self.box[0], self.box[1]]
+        past = torch.where(raw == UNKNOWN, 0, raw).float() / 255
+        missing = (raw == UNKNOWN).float()  # same mask channel as learn.view
+        x = torch.cat([past, missing, slid(pics[:, PAST - 1], flow, self.rows, self.cols), self.usual], 1)
         return torch.sigmoid(self.net(x))[0, :, self.inner[0], self.inner[1]]
 
 

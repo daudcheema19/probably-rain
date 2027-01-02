@@ -43,6 +43,32 @@ def logit(p):
     return np.log(p / (1 - p))
 
 
+def radar_features(window, n):
+    """Per-lead radar summary for an outing of n hours, from a 12-mark window (10..120 min, every 10).
+
+    main() still blends with only the maximum over the outing, for parity with demo/advice.js.
+    These features keep the shape of the radar signal instead: max, mean, first mark, 30 min,
+    60 min and the last mark in the outing. Fit a blend on them with blend_x / fit_blend.
+    """
+    w = np.asarray(window, dtype=float)[: 6 * n]
+    return np.array([w.max(), w.mean(), w[0], w[min(2, len(w) - 1)], w[min(5, len(w) - 1)], w[-1]])
+
+
+def blend_x(p, radar_feat, t):
+    """Logistic-regression inputs for the richer blend: forecast rain, six radar summaries, POP, amount, recent rain."""
+    return np.column_stack([
+        logit(1 - p[:, 0]),
+        logit(radar_feat[:, 0]), logit(radar_feat[:, 1]), logit(radar_feat[:, 2]),
+        logit(radar_feat[:, 3]), logit(radar_feat[:, 4]), logit(radar_feat[:, 5]),
+        t.pop_max.to_numpy() / 100.0, np.nan_to_num(t.amount_max.to_numpy()),
+        np.nan_to_num(t.fell_last.to_numpy()),
+    ])
+
+
+def fit_blend(x, y):
+    return LogisticRegression().fit(x, y)
+
+
 def moments(days):
     out = {}
     for d in days:
