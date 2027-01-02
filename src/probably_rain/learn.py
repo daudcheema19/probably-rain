@@ -93,12 +93,9 @@ def view(pics, flow, rows, cols, usual):
     r, c = (rows, cols) if rows.dim() == 2 else (rows.expand(len(pics), -1), cols.expand(len(pics), -1))
     box = pics.permute(0, 2, 3, 1)[each, r[:, :, None], c[:, None]].permute(0, 3, 1, 2)
     past = torch.where(box[:, :PAST] == UNKNOWN, 0, box[:, :PAST]).float() / 255
-    # Unknown squares were previously turned into 0, the same as dry. The mask channel keeps
-    # "no measurement" distinct from "dry" so the network can learn to distrust those squares.
-    missing = (box[:, :PAST] == UNKNOWN).float()
     then = box[:, [PAST - 1 + k // STEP for k in LEADS]]
     y = torch.where(then == UNKNOWN, 2, (then >= WET).to(torch.uint8))
-    return torch.cat([past, missing, slid(pics[:, PAST - 1], flow, rows, cols), usual[r[:, :, None], c[:, None]][:, None]], 1), y
+    return torch.cat([past, slid(pics[:, PAST - 1], flow, rows, cols), usual[r[:, :, None], c[:, None]][:, None]], 1), y
 
 
 class Block(nn.Module):
@@ -113,7 +110,7 @@ class Block(nn.Module):
 class Net(nn.Module):
     """A small U-Net: looks at the picture at four scales, up to about 100 km across."""
 
-    def __init__(self, c=32, inputs=2 * PAST + len(LEADS) + 1):  # past images, their missingness mask, slid leads, usual
+    def __init__(self, c=32, inputs=PAST + len(LEADS) + 1):
         super().__init__()
         self.down = nn.ModuleList([Block(inputs, c), Block(c, 2 * c), Block(2 * c, 3 * c), Block(3 * c, 4 * c)])
         self.up = nn.ModuleList([Block(7 * c, 3 * c), Block(5 * c, 2 * c), Block(3 * c, c)])
@@ -129,14 +126,8 @@ class Net(nn.Module):
         return self.out(x)
 
 
-POS_WEIGHT = 2.0  # raining squares are a minority; unweighted BCE is dominated by dry squares
-
-
-def loss_of(logits, y, pos_weight=POS_WEIGHT):
-    target = (y == 1).float()
-    weight = torch.where(target == 1, torch.full_like(target, pos_weight), torch.ones_like(target))
-    valid = (y < 2).float()
-    return (F.binary_cross_entropy_with_logits(logits, target, reduction="none") * weight * valid).sum() / (weight * valid).sum().clamp(min=1)
+def loss_of(logits, y):
+    return (F.binary_cross_entropy_with_logits(logits, (y == 1).float(), reduction="none") * (y < 2)).sum() / (y < 2).sum().clamp(min=1)
 
 
 def city_box():
