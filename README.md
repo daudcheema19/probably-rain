@@ -4,7 +4,7 @@ Do you need an umbrella in Vancouver right now? It answers with one of four thin
 umbrella, or wear a rain jacket because the wind would flip the umbrella. For the next hour it can also
 tell you to wait. Everything runs in the browser on live weather.
 
-**[Try it](https://daudcheema.com/demos/probably-rain/)** · [How it works](https://daudcheema.com/projects/probably-rain/)
+**[Try it](https://daudcheema.com/demos/probably-rain/)** · [How it works](https://daudcheema.com/projects/probably-rain/) · [Roadmap](ROADMAP.md)
 
 ## Results
 
